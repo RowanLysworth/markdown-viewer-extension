@@ -321,6 +321,6 @@ This project is open source under ISC license. Welcome to Star, report issues, s
 
 **Focus on writing, let Markdown Viewer handle everything else**
 
-### [🚀 Install Now](https://chrome.google.com/webstore)
+### [🚀 Install Now](https://chromewebstore.google.com/detail/markdown-viewer/jekhhoflgcfoikceikgeenibinpojaoi)
 
 *Completely Free · Local Processing · Privacy Protected*

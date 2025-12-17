@@ -1,13 +1,9 @@
 // Chrome Offscreen Render Worker Adapter
 // Bridges Chrome extension messaging with shared render-worker-core
 
-import {
-  handleRender,
-  setThemeConfig,
-  initRenderEnvironment,
-  type RenderRequest
-} from '../../renderers/render-worker-core';
 import type { RendererThemeConfig } from '../../types/index';
+
+import { bootstrapRenderWorker } from '../../renderers/worker/worker-bootstrap';
 
 import { RenderChannel } from '../../messaging/channels/render-channel';
 import { ChromeRuntimeTransport } from '../../messaging/transports/chrome-runtime-transport';
@@ -54,9 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.documentElement.style.backgroundColor = 'transparent';
   document.body.style.backgroundColor = 'transparent';
 
-  // Initialize render environment using shared core
-  const canvas = document.getElementById('png-canvas') as HTMLCanvasElement | null;
-  initRenderEnvironment({ canvas: canvas || undefined });
+  // Initialize render environment using shared bootstrap
+  worker.init();
 
   // Send ready signal when DOM is loaded
   sendOffscreenLifecycle('OFFSCREEN_DOM_READY');
@@ -92,30 +87,8 @@ const renderChannel = new RenderChannel(new ChromeRuntimeTransport(), {
   },
 });
 
-renderChannel.handle('SET_THEME_CONFIG', (payload) => {
-  const p = payload as { config?: RendererThemeConfig };
-  if (p.config) {
-    setThemeConfig(p.config);
-  }
-  return {};
+const worker = bootstrapRenderWorker(renderChannel, {
+  getCanvas: () => document.getElementById('png-canvas') as HTMLCanvasElement | null,
+  // Keep legacy behavior: offscreen answers PING as ready.
+  getReady: () => true,
 });
-
-renderChannel.handle('RENDER_DIAGRAM', async (payload) => {
-  const p = payload as {
-    renderType?: string;
-    input?: string | object;
-    themeConfig?: RendererThemeConfig | null;
-    extraParams?: Record<string, unknown>;
-  };
-
-  const request: RenderRequest = {
-    renderType: p.renderType || '',
-    input: p.input || '',
-    themeConfig: p.themeConfig,
-    extraParams: p.extraParams,
-  };
-
-  return handleRender(request);
-});
-
-renderChannel.handle('PING', () => ({ ready: true }));

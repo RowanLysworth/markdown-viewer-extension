@@ -4,7 +4,7 @@
  */
 
 import { translate } from './i18n-helpers';
-import { toSimpleCacheStats } from '../cache-stats';
+import { toSimpleCacheStats } from '../../../src/utils/cache-stats';
 import type { SimpleCacheStats } from '../../../src/types/cache';
 
 /**

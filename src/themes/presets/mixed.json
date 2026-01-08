@@ -6,79 +6,36 @@
   "description_en": "Song body with Georgia headings for mixed content",
   "author": "Markdown Viewer Extension",
   "version": "1.0.0",
-  
   "fontScheme": {
     "body": {
-      "fontFamily": "SimSun",
-      "fontSize": "12pt",
-      "lineHeight": 1.65
+      "fontFamily": "SimSun"
     },
     "headings": {
       "h1": {
-        "fontFamily": "Georgia",
-        "fontSize": "22pt",
-        "fontWeight": "bold",
-        "spacing": {
-          "before": "20pt",
-          "after": "10pt"
-        }
+        "fontFamily": "Georgia"
       },
       "h2": {
-        "fontFamily": "Georgia",
-        "fontSize": "18pt",
-        "fontWeight": "bold",
-        "spacing": {
-          "before": "16pt",
-          "after": "8pt"
-        }
+        "fontFamily": "Georgia"
       },
       "h3": {
-        "fontFamily": "Georgia",
-        "fontSize": "16pt",
-        "fontWeight": "bold",
-        "spacing": {
-          "before": "14pt",
-          "after": "7pt"
-        }
+        "fontFamily": "Georgia"
       },
       "h4": {
-        "fontFamily": "Georgia",
-        "fontSize": "14pt",
-        "fontWeight": "bold",
-        "spacing": {
-          "before": "12pt",
-          "after": "6pt"
-        }
+        "fontFamily": "Georgia"
       },
       "h5": {
-        "fontFamily": "Georgia",
-        "fontSize": "13pt",
-        "fontWeight": "bold",
-        "spacing": {
-          "before": "10pt",
-          "after": "5pt"
-        }
+        "fontFamily": "Georgia"
       },
       "h6": {
-        "fontFamily": "Georgia",
-        "fontSize": "12pt",
-        "fontWeight": "bold",
-        "spacing": {
-          "before": "8pt",
-          "after": "4pt"
-        }
+        "fontFamily": "Georgia"
       }
     },
     "code": {
       "fontFamily": "Monaco",
-      "fontSize": "10pt",
       "background": "#f7f7f7"
     }
   },
-  
+  "layoutScheme": "document",
   "tableStyle": "grid",
-  
-  "codeTheme": "cool-modern",
-  
-  "spacing": "standard"
+  "codeTheme": "cool-modern"
 }

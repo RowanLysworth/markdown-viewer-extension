@@ -1,0 +1,41 @@
+{
+  "id": "newspaper",
+  "name": "报纸风格",
+  "name_en": "Newspaper",
+  "description": "传统新闻排版风格，正式严肃",
+  "description_en": "Traditional newspaper typography, formal and serious",
+  "author": "Markdown Viewer Extension",
+  "version": "2.0.0",
+  "fontScheme": {
+    "body": {
+      "fontFamily": "Times New Roman"
+    },
+    "headings": {
+      "h1": {
+        "fontFamily": "Georgia"
+      },
+      "h2": {
+        "fontFamily": "Georgia"
+      },
+      "h3": {
+        "fontFamily": "Georgia"
+      },
+      "h4": {
+        "fontFamily": "Georgia"
+      },
+      "h5": {
+        "fontFamily": "Georgia"
+      },
+      "h6": {
+        "fontFamily": "Georgia"
+      }
+    },
+    "code": {
+      "fontFamily": "Consolas",
+      "background": "#f0f0f0"
+    }
+  },
+  "layoutScheme": "magazine",
+  "tableStyle": "grid",
+  "codeTheme": "light-clean"
+}

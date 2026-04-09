@@ -37,6 +37,35 @@ const $recentWorkspaces = document.getElementById('recent-workspaces')!;
 const $recentList = document.getElementById('recent-list')!;
 
 let activeItem: HTMLElement | null = null;
+let rootDirHandle: FileSystemDirectoryHandle | null = null;
+let currentFileDir = '';
+
+// ─── Resize handle ───
+const $resizeHandle = document.getElementById('resize-handle')!;
+const $sidebar = document.querySelector('.sidebar') as HTMLElement;
+
+$resizeHandle.addEventListener('mousedown', (e: MouseEvent) => {
+  e.preventDefault();
+  $resizeHandle.classList.add('active');
+  const startX = e.clientX;
+  const startWidth = $sidebar.offsetWidth;
+
+  const onMouseMove = (e: MouseEvent) => {
+    const newWidth = startWidth - (e.clientX - startX);
+    if (newWidth >= 160 && newWidth <= window.innerWidth * 0.5) {
+      $sidebar.style.width = newWidth + 'px';
+    }
+  };
+
+  const onMouseUp = () => {
+    $resizeHandle.classList.remove('active');
+    document.removeEventListener('mousemove', onMouseMove);
+    document.removeEventListener('mouseup', onMouseUp);
+  };
+
+  document.addEventListener('mousemove', onMouseMove);
+  document.addEventListener('mouseup', onMouseUp);
+});
 
 // Inject folder icons into buttons
 document.getElementById('pick-icon')!.innerHTML = folderPlus;
@@ -83,7 +112,7 @@ async function readDirectory(dirHandle: FileSystemDirectoryHandle): Promise<Tree
 }
 
 // ─── File tree rendering ───
-function renderTree(nodes: TreeNode[], container: HTMLElement, depth = 0) {
+function renderTree(nodes: TreeNode[], container: HTMLElement, depth = 0, parentPath = '') {
   for (const node of nodes) {
     const item = document.createElement('div');
     item.className = 'tree-item';
@@ -111,6 +140,7 @@ function renderTree(nodes: TreeNode[], container: HTMLElement, depth = 0) {
       childContainer.className = 'tree-children';
       container.appendChild(childContainer);
 
+      const dirPath = parentPath + node.name + '/';
       let loaded = false;
       item.addEventListener('click', async () => {
         const isOpen = childContainer.classList.toggle('open');
@@ -119,7 +149,7 @@ function renderTree(nodes: TreeNode[], container: HTMLElement, depth = 0) {
         if (isOpen && !loaded) {
           loaded = true;
           const children = await readDirectory(node.handle as FileSystemDirectoryHandle);
-          renderTree(children, childContainer, depth + 1);
+          renderTree(children, childContainer, depth + 1, dirPath);
         }
       });
     } else {
@@ -132,10 +162,36 @@ function renderTree(nodes: TreeNode[], container: HTMLElement, depth = 0) {
         if (activeItem) activeItem.classList.remove('active');
         item.classList.add('active');
         activeItem = item;
+        currentFileDir = parentPath;
         openFile(node.handle as FileSystemFileHandle);
       });
     }
   }
+}
+
+// ─── Resolve relative path against file directory ───
+function resolveRelativePath(fileDir: string, relativePath: string): string {
+  const parts = fileDir.split('/').filter(Boolean);
+  for (const seg of relativePath.split('/')) {
+    if (seg === '..') parts.pop();
+    else if (seg && seg !== '.') parts.push(seg);
+  }
+  return parts.join('/');
+}
+
+async function resolveFileFromRoot(path: string): Promise<File | null> {
+  if (!rootDirHandle) return null;
+  const segments = path.split('/').filter(Boolean);
+  if (segments.length === 0) return null;
+  let dir = rootDirHandle;
+  for (let i = 0; i < segments.length - 1; i++) {
+    try { dir = await dir.getDirectoryHandle(segments[i]); }
+    catch { return null; }
+  }
+  try {
+    const fh = await dir.getFileHandle(segments[segments.length - 1]);
+    return await fh.getFile();
+  } catch { return null; }
 }
 
 // ─── File preview via embedded viewer ───
@@ -151,6 +207,7 @@ function sendToViewer(content: string, filename: string, codeView = false) {
         type: 'RENDER_FILE',
         content,
         filename,
+        fileDir: currentFileDir,
         codeView,
       }, '*');
     }
@@ -193,8 +250,9 @@ async function openWorkspace(dirHandle: FileSystemDirectoryHandle) {
   $previewFrame.style.display = 'none';
   $previewFrame.src = 'about:blank';
 
+  rootDirHandle = dirHandle;
   const tree = await readDirectory(dirHandle);
-  renderTree(tree, $fileTree);
+  renderTree(tree, $fileTree, 0, '');
 
   // Save to recent workspaces
   saveRecentWorkspace(dirHandle);
@@ -267,6 +325,18 @@ async function pickAndOpen() {
 
 $pickBtn.addEventListener('click', pickAndOpen);
 $changeBtn.addEventListener('click', pickAndOpen);
+
+// ─── Image resolution for iframe ───
+window.addEventListener('message', async (event: MessageEvent) => {
+  if (event.data?.type !== 'RESOLVE_IMAGE' || event.source !== $previewFrame.contentWindow) return;
+  const { src, id } = event.data;
+  const resolved = resolveRelativePath(currentFileDir, src);
+  const file = await resolveFileFromRoot(resolved);
+  if (file) {
+    const url = URL.createObjectURL(file);
+    $previewFrame.contentWindow!.postMessage({ type: 'IMAGE_RESOLVED', id, url }, '*');
+  }
+});
 
 // ─── Init ───
 Localization.init().then(() => {

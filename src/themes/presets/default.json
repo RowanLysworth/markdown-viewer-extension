@@ -1,9 +1,9 @@
 {
   "id": "default",
-  "name": "正式文书",
-  "name_en": "Formal",
-  "description": "仿党政机关公文排版：仿宋正文、黑体/楷体标题、首行缩进",
-  "description_en": "Government-style official document layout",
+  "name": "标准文档",
+  "name_en": "Standard",
+  "description": "小四仿宋正文、黑体/楷体标题、首行缩进，适合通用文档与内部材料",
+  "description_en": "FangSong body with Hei/Kai headings and first-line indent for general documents",
   "author": "docu.md Markdown Viewer",
   "version": "1.0.0",
   "fontScheme": {
@@ -22,7 +22,7 @@
       "fontFamily": "Monaco"
     }
   },
-  "layoutScheme": "formal",
+  "layoutScheme": "standard",
   "colorScheme": "neutral",
   "tableStyle": "grid",
   "codeTheme": "light-clean"

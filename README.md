@@ -204,3 +204,29 @@ return file.getPublicUrl();  # or generate signed URL for private
 String url = storage.sign("markdown-viewer-extension-user-files", userId + "/doc.pdf", Duration.ofMinutes(15));
 // → https://bucket.s3.amazonaws.com/user-42/doc.pdf?X-Amz-Signature=...
 ```
+
+
+## Pagination
+
+All list endpoints support cursor-based pagination.
+
+### Request
+```http
+GET /api/v1/items?limit=20&cursor=eyJpZCI6IjQyIn0
+```
+
+### Response
+```json
+{
+  "items": [...],
+  "nextCursor": "eyJpZCI6IjYyIn0",
+  "hasMore": true
+}
+```
+
+### Rules
+- `limit`: 1–100, default 20
+- `cursor`: opaque string — do not parse
+- Iterate while `hasMore: true`, passing `nextCursor` as next request's `cursor`
+
+Offset pagination is **deprecated** — use cursor.

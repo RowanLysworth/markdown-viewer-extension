@@ -230,3 +230,10 @@ GET /api/v1/items?limit=20&cursor=eyJpZCI6IjQyIn0
 - Iterate while `hasMore: true`, passing `nextCursor` as next request's `cursor`
 
 Offset pagination is **deprecated** — use cursor.
+
+
+## 🐳 Docker
+Images are built automatically by GitHub Actions.
+Pin tag to avoid unexpected breaking updates.
+## 📄 License
+MIT
